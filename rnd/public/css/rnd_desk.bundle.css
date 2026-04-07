@@ -1,0 +1,1031 @@
+/* =====================================================================
+   RnD — Modern Form View Theme for ERPNext v16 / Frappe v16
+   Strategy : Pure CSS-variable overrides + targeted class selectors.
+              Scoped to form routes where sensible so other views are
+              left completely untouched.
+   ===================================================================== */
+
+/* ── 1. Design Tokens — Light Mode ─────────────────────────────────── */
+:root,
+[data-theme="light"] {
+  /* Smooth font rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Text scale */
+  --text-md: 14px;
+  --text-sm: 13px;
+
+  /* Border radius — softer, more modern */
+  --border-radius:    10px;
+  --border-radius-sm:  8px;
+  --border-radius-lg: 14px;
+
+  /* Surfaces */
+  --bg-color:    #f4f6fb;
+  --fg-color:    #ffffff;
+  --card-bg:     #ffffff;
+  --control-bg:  #f8f9fc;
+  --popover-bg:  #ffffff;
+  --modal-bg:    #ffffff;
+
+  /* Borders — subtler */
+  --border-color:      rgba(16, 24, 40, 0.09);
+  --dark-border-color: rgba(16, 24, 40, 0.15);
+
+  /* Shadows — layered, more realistic */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.06), 0 0 0 1px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 4px rgba(16, 24, 40, 0.08), 0 0 0 1px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 4px 18px rgba(16, 24, 40, 0.10), 0 1px 4px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 40px rgba(16, 24, 40, 0.13);
+
+  /* Primary — blue accent */
+  --primary:              #2563eb;
+  --primary-color:        #2563eb;
+  --primary-hover-color:  #1d4ed8;
+  --link-color:           #2563eb;
+
+  /* Button tweaks */
+  --btn-shadow: var(--shadow-xs);
+
+  /* Custom tokens used in rules below */
+  --rnd-section-gap:    12px;
+  --rnd-section-radius: 12px;
+  --rnd-section-pad-x:  18px;
+  --rnd-section-pad-y:  16px;
+}
+
+/* ── 3. Page Background ────────────────────────────────────────────── */
+body[data-route] {
+  background: var(--bg-color);
+}
+
+/* Transparent wrappers — the bg-color on body is enough */
+body[data-route] .layout-main,
+body[data-route] .layout-side-section,
+body[data-route] .layout-main-section {
+  background: transparent;
+}
+
+/* ── 4. Form — Section Cards ───────────────────────────────────────── */
+/* Give every form section a true card look.
+   NOTE: overflow is intentionally VISIBLE so that Link-field awesomplete
+   dropdowns are never clipped by the card boundary.  We achieve rounded
+   corners visually by applying border-radius to the inner header/body. */
+body[data-route^="Form"] .form-section.card-section {
+  background:    var(--fg-color);
+  border-radius: var(--rnd-section-radius);
+  border:        1px solid var(--border-color);
+  box-shadow:    var(--shadow-sm);
+  margin:        0 var(--padding-md) var(--rnd-section-gap);
+  padding:       0 !important;
+  overflow:      visible;          /* ← was hidden — fixed dropdown clipping */
+  position:      relative;        /* establish stacking context without clipping */
+}
+
+/* Remove the default bottom divider — cards handle separation */
+body[data-route^="Form"] .form-section.card-section,
+body[data-route^="Form"] .form-dashboard-section {
+  border-bottom: none;
+}
+
+/* Section header — gets the TOP rounded corners so background never bleeds */
+body[data-route^="Form"] .form-section .section-head {
+  padding:        12px var(--rnd-section-pad-x);
+  border-bottom:  1px solid var(--border-color);
+  font-size:      13px;
+  font-weight:    600;
+  letter-spacing: 0.01em;
+  color:          var(--text-color);
+  background:     var(--fg-color);
+  border-radius:  var(--rnd-section-radius) var(--rnd-section-radius) 0 0;
+  overflow:       hidden;
+}
+
+/* Section body padding — gets BOTTOM rounded corners */
+body[data-route^="Form"] .form-section.card-section .section-body {
+  padding:       var(--rnd-section-pad-y) var(--rnd-section-pad-x);
+  border-radius: 0 0 var(--rnd-section-radius) var(--rnd-section-radius);
+}
+
+body[data-route^="Form"] .form-section > .section-body:first-child {
+  padding-top:   var(--rnd-section-pad-y);
+  border-radius: var(--rnd-section-radius);  /* no header → full round */
+}
+
+/* ── 5. Dashboard / Linked-Docs Cards ─────────────────────────────── */
+body[data-route^="Form"] .form-dashboard-section {
+  background:    var(--fg-color);
+  border-radius: var(--rnd-section-radius);
+  border:        1px solid var(--border-color);
+  box-shadow:    var(--shadow-sm);
+  margin:        0 var(--padding-md) var(--rnd-section-gap);
+  overflow:      hidden;
+}
+
+/* ── 6. Control Labels ─────────────────────────────────────────────── */
+body[data-route^="Form"] .control-label,
+body[data-route^="Form"] .grid-heading-row {
+  font-size:      11.5px;
+  font-weight:    600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color:          var(--text-muted);
+  margin-bottom:  5px;
+}
+
+/* ── 7. Form Inputs ────────────────────────────────────────────────── */
+body[data-route^="Form"] .form-control,
+body[data-route^="Form"] input.form-control,
+body[data-route^="Form"] select.form-control,
+body[data-route^="Form"] textarea.form-control,
+body[data-route^="Form"] .frappe-control[data-fieldtype="Select"] select {
+  background:    var(--control-bg);
+  border:        1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  box-shadow:    none;
+  transition:    border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Focus ring with primary accent */
+body[data-route^="Form"] .form-control:focus,
+body[data-route^="Form"] input.form-control:focus,
+body[data-route^="Form"] select.form-control:focus,
+body[data-route^="Form"] textarea.form-control:focus {
+  border-color: color-mix(in srgb, var(--primary-color) 55%, var(--border-color));
+  box-shadow:   0 0 0 3px color-mix(in srgb, var(--primary-color) 18%, transparent);
+  outline:      none;
+}
+
+/* ── 8. Form Tabs ──────────────────────────────────────────────────── */
+body[data-route^="Form"] .form-tabs-list {
+  background:    var(--fg-color);
+  border-bottom: 1px solid var(--border-color);
+  border-radius: var(--rnd-section-radius) var(--rnd-section-radius) 0 0;
+  padding:       0 8px;
+}
+
+body[data-route^="Form"] .form-tabs-list .form-tabs .nav-item .nav-link {
+  font-size:   13px;
+  font-weight: 500;
+  color:       var(--text-light);
+  border-bottom: 2px solid transparent;
+  transition:  color 0.15s ease, border-color 0.15s ease;
+}
+
+body[data-route^="Form"] .form-tabs-list .form-tabs .nav-item .nav-link.active {
+  color:         var(--primary-color);
+  border-bottom: 2px solid var(--primary-color);
+  font-weight:   600;
+}
+
+/* ── 9. Sticky Page Head — Glassmorphism ───────────────────────────── */
+body[data-route^="Form"] .page-head,
+body[data-route^="Form"] .page-head .page-head-content {
+  backdrop-filter:         saturate(1.2) blur(8px);
+  -webkit-backdrop-filter: saturate(1.2) blur(8px);
+  background:              var(--bg-color);
+  border-bottom:           1px solid var(--border-color);
+}
+
+/* ── 10. Buttons ───────────────────────────────────────────────────── */
+body[data-route^="Form"] .btn-primary {
+  background:     var(--primary-color);
+  border-color:   var(--primary-color);
+  border-radius:  var(--border-radius-sm);
+  font-weight:    500;
+  letter-spacing: 0.01em;
+  box-shadow:     0 1px 4px color-mix(in srgb, var(--primary-color) 40%, transparent);
+  transition:     background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+body[data-route^="Form"] .btn-primary:hover {
+  background:   var(--primary-hover-color);
+  border-color: var(--primary-hover-color);
+  box-shadow:   0 3px 10px color-mix(in srgb, var(--primary-color) 45%, transparent);
+  transform:    translateY(-1px);
+}
+
+body[data-route^="Form"] .btn-primary:active {
+  transform:  translateY(0);
+  box-shadow: none;
+}
+
+body[data-route^="Form"] .btn-default,
+body[data-route^="Form"] .btn.btn-default,
+body[data-route^="Form"] .btn.btn-secondary {
+  border-radius: var(--border-radius-sm);
+  border:        1px solid var(--border-color);
+  box-shadow:    var(--btn-shadow, none);
+  transition:    background 0.15s ease, border-color 0.15s ease;
+}
+
+/* ── 11. Dropdowns, Popovers, Modals ───────────────────────────────── */
+body[data-route] .dropdown-menu,
+body[data-route] .popover,
+body[data-route] .modal-content {
+  border-radius: var(--rnd-section-radius);
+  box-shadow:    var(--shadow-md);
+  border-color:  var(--border-color);
+}
+
+/* ── 11b. Link-field awesomplete dropdown — z-index fix ────────────── */
+/* Must sit above every card, grid row, and sticky header. */
+body[data-route] .frappe-control .awesomplete > ul,
+body[data-route] .frappe-control .awesomplete > [role="listbox"] {
+  z-index:       1100 !important;
+  border-radius: var(--rnd-section-radius);
+  box-shadow:    var(--shadow-md);
+  border:        1px solid var(--border-color);
+  background:    var(--fg-color);
+  backdrop-filter: saturate(1.1) blur(4px);
+}
+
+body[data-route] .frappe-control .awesomplete > ul > li,
+body[data-route] .frappe-control .awesomplete > [role="listbox"] > [role="option"] {
+  border-radius: var(--border-radius-sm);
+  transition:    background 0.1s ease;
+}
+
+body[data-route] .frappe-control .awesomplete > ul > li[aria-selected="true"],
+body[data-route] .frappe-control .awesomplete > ul > li:hover,
+body[data-route] .frappe-control .awesomplete > [role="listbox"] > [role="option"]:hover {
+  background: color-mix(in srgb, var(--primary-color) 10%, var(--fg-color));
+  color:      var(--primary-color);
+}
+
+/* Grid row open — allow dropdowns to overflow grid rows too */
+body[data-route] .form-grid .grid-row-open {
+  overflow:      visible !important;
+  border-radius: var(--rnd-section-radius);
+  box-shadow:    var(--shadow-md);
+  border-color:  var(--border-color);
+}
+
+/* ── 12. List / Result Rows ────────────────────────────────────────── */
+body[data-route] .list-row,
+body[data-route] .list-row-container,
+body[data-route] .result-row {
+  border-radius: var(--border-radius-sm);
+}
+
+body[data-route] .list-row:hover,
+body[data-route] .list-row-container:hover,
+body[data-route] .result-row:hover {
+  background: color-mix(in srgb, var(--control-bg) 72%, var(--bg-color));
+}
+
+/* ── 13. Borders — use token color everywhere ──────────────────────── */
+body[data-route] .border,
+body[data-route] .border-bottom,
+body[data-route] .border-top,
+body[data-route] .border-left,
+body[data-route] .border-right {
+  border-color: var(--border-color) !important;
+}
+
+/* ── 14. Navbar — consistent glassy effect ─────────────────────────── */
+body[data-route] .navbar,
+body[data-route] .page-head,
+body[data-route] .page-head .page-head-content {
+  backdrop-filter:         saturate(1.2) blur(8px);
+  -webkit-backdrop-filter: saturate(1.2) blur(8px);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ── 15. CHECKOUT TICK / STATUS INDICATOR PILLS — Modern Redesign ────
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Base pill reset — smooth, pill-shaped, animated */
+body[data-route] .indicator-pill,
+body[data-route] .indicator {
+  display:        inline-flex;
+  align-items:    center;
+  gap:            5px;
+  border-radius:  20px;
+  font-size:      11px;
+  font-weight:    600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding:        3px 10px 3px 8px;
+  border-width:   1px;
+  border-style:   solid;
+  transition:     opacity 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+/* Animated pulse dot — the "checkout tick" leading glyph */
+body[data-route] .indicator-pill::before,
+body[data-route] .indicator::before {
+  content:       '';
+  flex-shrink:   0;
+  display:       inline-block;
+  width:         7px;
+  height:        7px;
+  border-radius: 50%;
+  background:    currentColor;
+  opacity:       0.85;
+}
+
+/* ── Green — Submitted / Active / Paid ─── */
+body[data-route] .indicator-pill.green,
+body[data-route] .indicator-pill.green-subtle,
+body[data-route] .indicator.green {
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  color:      #15803d;
+  border-color: #86efac;
+  box-shadow: 0 1px 3px rgba(22, 163, 74, 0.15);
+}
+
+/* Green pill — pulse animation for "live" states */
+body[data-route] .indicator-pill.green::before,
+body[data-route] .indicator.green::before {
+  animation: rnd-pulse-green 2.2s ease-in-out infinite;
+}
+
+@keyframes rnd-pulse-green {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); }
+  55%       { box-shadow: 0 0 0 5px rgba(22, 163, 74, 0);  }
+}
+
+/* ── Blue — Draft / In Progress / Pending ─── */
+body[data-route] .indicator-pill.blue,
+body[data-route] .indicator-pill.blue-subtle,
+body[data-route] .indicator.blue {
+  background:   linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  color:        #1d4ed8;
+  border-color: #93c5fd;
+  box-shadow:   0 1px 3px rgba(29, 78, 216, 0.12);
+}
+
+/* ── Orange — Pending / On Hold / To Bill ─── */
+body[data-route] .indicator-pill.orange,
+body[data-route] .indicator-pill.orange-subtle,
+body[data-route] .indicator.orange {
+  background:   linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  color:        #b45309;
+  border-color: #fcd34d;
+  box-shadow:   0 1px 3px rgba(180, 83, 9, 0.12);
+}
+
+/* ── Red — Cancelled / Overdue / Failed ─── */
+body[data-route] .indicator-pill.red,
+body[data-route] .indicator-pill.red-subtle,
+body[data-route] .indicator.red {
+  background:   linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  color:        #b91c1c;
+  border-color: #fca5a5;
+  box-shadow:   0 1px 3px rgba(185, 28, 28, 0.12);
+}
+
+/* ── Purple — Custom workflow states ─── */
+body[data-route] .indicator-pill.purple,
+body[data-route] .indicator-pill.purple-subtle,
+body[data-route] .indicator.purple {
+  background:   linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+  color:        #6d28d9;
+  border-color: #c4b5fd;
+  box-shadow:   0 1px 3px rgba(109, 40, 217, 0.12);
+}
+
+/* ── Grey — No state / Unknown ─── */
+body[data-route] .indicator-pill.grey,
+body[data-route] .indicator-pill.gray,
+body[data-route] .indicator-pill.grey-subtle,
+body[data-route] .indicator.grey,
+body[data-route] .indicator.gray {
+  background:   linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  color:        #475569;
+  border-color: #cbd5e1;
+  box-shadow:   0 1px 3px rgba(71, 85, 105, 0.10);
+}
+
+/* ── Yellow — Warning / Partial ─── */
+body[data-route] .indicator-pill.yellow,
+body[data-route] .indicator-pill.yellow-subtle,
+body[data-route] .indicator.yellow {
+  background:   linear-gradient(135deg, #fef9c3 0%, #fef08a 100%);
+  color:        #854d0e;
+  border-color: #fde047;
+  box-shadow:   0 1px 3px rgba(133, 77, 14, 0.12);
+}
+
+/* ── Cyan — Info / Review ─── */
+body[data-route] .indicator-pill.cyan,
+body[data-route] .indicator-pill.cyan-subtle,
+body[data-route] .indicator.cyan {
+  background:   linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%);
+  color:        #0e7490;
+  border-color: #67e8f9;
+  box-shadow:   0 1px 3px rgba(14, 116, 144, 0.12);
+}
+
+/* Hover lift for clickable pills */
+body[data-route] .indicator-pill:not([disabled]):hover,
+body[data-route] .indicator:not([disabled]):hover {
+  transform:  translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+  opacity:    0.92;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ── 16. FORM SIDEBAR — Complete Modern Redesign ─────────────────────
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Sidebar strip */
+body[data-route^="Form"] .layout-side-section {
+  background:  transparent;
+  border-left: 1px solid var(--border-color);
+  padding:     0;
+}
+
+/* Sidebar scroll container */
+body[data-route^="Form"] .layout-side-section .form-sidebar {
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Each sidebar section → frosted card ─── */
+body[data-route^="Form"] .form-sidebar .sidebar-section {
+  background:    var(--fg-color);
+  border:        1px solid var(--border-color);
+  border-radius: 10px;
+  padding:       11px 14px !important;
+  box-shadow:    0 1px 3px rgba(16, 24, 40, 0.06), 0 0 0 1px rgba(16, 24, 40, 0.03);
+  transition:    box-shadow 0.2s ease, border-color 0.2s ease;
+  margin:        0 !important;       /* override base padding rules */
+}
+
+body[data-route^="Form"] .form-sidebar .sidebar-section:hover {
+  box-shadow:   var(--shadow-sm);
+  border-color: var(--dark-border-color);
+}
+
+/* Kill the inline border-bottom on individual sections */
+body[data-route^="Form"] .form-sidebar .sidebar-section.border-bottom {
+  border-bottom: 1px solid var(--border-color) !important;
+  padding-bottom: 11px !important;
+}
+
+/* ── Sidebar section label row ─── */
+body[data-route^="Form"] .form-sidebar .form-sidebar-label {
+  display:        flex;
+  align-items:    center;
+  gap:            6px;
+  font-size:      11.5px;
+  font-weight:    700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color:          var(--text-muted);
+}
+
+body[data-route^="Form"] .form-sidebar .form-sidebar-label .icon {
+  opacity: 0.7;
+}
+
+/* Items flex row */
+body[data-route^="Form"] .form-sidebar .form-sidebar-items {
+  padding: 0;
+}
+
+/* ── Action icons (add-button) in sidebar ─── */
+body[data-route^="Form"] .form-sidebar .icon-btn {
+  border-radius:  6px;
+  padding:        3px 5px !important;
+  transition:     background 0.15s ease, color 0.15s ease;
+}
+
+body[data-route^="Form"] .form-sidebar .icon-btn:hover {
+  background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+  color:      var(--primary-color);
+}
+
+/* ── Assignment / Attachment / Tag avatars ─── */
+body[data-route^="Form"] .form-sidebar .avatar {
+  border: 2px solid var(--fg-color);
+  margin-right: -6px;
+  transition: transform 0.15s ease, z-index 0s;
+}
+
+body[data-route^="Form"] .form-sidebar .avatar:hover {
+  transform: translateY(-2px) scale(1.08);
+  z-index:   10;
+}
+
+/* ── Tag / attachment data pills ─── */
+body[data-route^="Form"] .form-sidebar .data-pill {
+  background:    color-mix(in srgb, var(--primary-color) 10%, var(--control-bg));
+  border:        1px solid color-mix(in srgb, var(--primary-color) 25%, var(--border-color));
+  border-radius: 20px;
+  font-size:     11.5px;
+  font-weight:   500;
+  color:         var(--primary-color);
+  transition:    background 0.15s ease;
+}
+
+body[data-route^="Form"] .form-sidebar .data-pill:hover {
+  background: color-mix(in srgb, var(--primary-color) 18%, var(--control-bg));
+}
+
+/* ── Meta info (modified-by / created-by) card ─── */
+body[data-route^="Form"] .form-sidebar .sidebar-menu {
+  list-style:    none;
+  padding:       0;
+  margin:        0;
+}
+
+body[data-route^="Form"] .form-sidebar .sidebar-menu li {
+  padding:       4px 0;
+  font-size:     11.5px;
+  color:         var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+}
+
+body[data-route^="Form"] .form-sidebar .sidebar-menu li:last-child {
+  border-bottom: none;
+}
+
+body[data-route^="Form"] .form-sidebar .modified-by .frappe-timestamp,
+body[data-route^="Form"] .form-sidebar .created-by  .frappe-timestamp {
+  color:      var(--text-muted);
+  font-size:  11px;
+  margin-top: 2px;
+  display:    block;
+}
+
+/* ── Auto-repeat / Follow indicators in sidebar ─── */
+body[data-route^="Form"] .form-sidebar .indicator {
+  font-size:   11px;
+  font-weight: 600;
+  cursor:      pointer;
+}
+
+/* ── 2. Design Tokens — Dark Mode ──────────────────────────────────── */
+[data-theme="dark"] {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --bg-color:    #0b0f19;
+  --fg-color:    #0f172a;
+  --card-bg:     #0f172a;
+  --control-bg:  #1e2535;
+  --popover-bg:  #0f172a;
+  --modal-bg:    #0f172a;
+
+  --border-color:      rgba(148, 163, 184, 0.12);
+  --dark-border-color: rgba(148, 163, 184, 0.20);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.40);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.50);
+
+  --primary:             #60a5fa;
+  --primary-color:       #60a5fa;
+  --primary-hover-color: #3b82f6;
+  --link-color:          #93c5fd;
+}
+
+/* ── Dark-mode: indicator pill overrides ───────────────────────────── */
+[data-theme="dark"] body[data-route] .indicator-pill.green,
+[data-theme="dark"] body[data-route] .indicator.green {
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.25) 0%, rgba(22, 163, 74, 0.18) 100%);
+  color:       #4ade80;
+  border-color: rgba(74, 222, 128, 0.30);
+}
+
+[data-theme="dark"] body[data-route] .indicator-pill.blue,
+[data-theme="dark"] body[data-route] .indicator.blue {
+  background:   linear-gradient(135deg, rgba(29, 78, 216, 0.22) 0%, rgba(59, 130, 246, 0.15) 100%);
+  color:        #93c5fd;
+  border-color: rgba(147, 197, 253, 0.28);
+}
+
+[data-theme="dark"] body[data-route] .indicator-pill.orange,
+[data-theme="dark"] body[data-route] .indicator.orange {
+  background:   linear-gradient(135deg, rgba(180, 83, 9, 0.22) 0%, rgba(217, 119, 6, 0.15) 100%);
+  color:        #fbbf24;
+  border-color: rgba(251, 191, 36, 0.28);
+}
+
+[data-theme="dark"] body[data-route] .indicator-pill.red,
+[data-theme="dark"] body[data-route] .indicator.red {
+  background:   linear-gradient(135deg, rgba(185, 28, 28, 0.22) 0%, rgba(220, 38, 38, 0.15) 100%);
+  color:        #fca5a5;
+  border-color: rgba(252, 165, 165, 0.28);
+}
+
+[data-theme="dark"] body[data-route] .indicator-pill.purple,
+[data-theme="dark"] body[data-route] .indicator.purple {
+  background:   linear-gradient(135deg, rgba(109, 40, 217, 0.22) 0%, rgba(139, 92, 246, 0.15) 100%);
+  color:        #c4b5fd;
+  border-color: rgba(196, 181, 253, 0.28);
+}
+
+[data-theme="dark"] body[data-route] .indicator-pill.grey,
+[data-theme="dark"] body[data-route] .indicator-pill.gray,
+[data-theme="dark"] body[data-route] .indicator.grey,
+[data-theme="dark"] body[data-route] .indicator.gray {
+  background:   linear-gradient(135deg, rgba(71, 85, 105, 0.25) 0%, rgba(100, 116, 139, 0.18) 100%);
+  color:        #94a3b8;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+[data-theme="dark"] body[data-route] .indicator-pill.yellow,
+[data-theme="dark"] body[data-route] .indicator.yellow {
+  background:   linear-gradient(135deg, rgba(133, 77, 14, 0.22) 0%, rgba(161, 98, 7, 0.15) 100%);
+  color:        #fde047;
+  border-color: rgba(253, 224, 71, 0.28);
+}
+
+/* ── Dark-mode: awesomplete dropdown ───────────────────────────────── */
+[data-theme="dark"] body[data-route] .frappe-control .awesomplete > ul,
+[data-theme="dark"] body[data-route] .frappe-control .awesomplete > [role="listbox"] {
+  background: var(--fg-color);
+  border-color: var(--dark-border-color);
+}
+
+/* ── Dark-mode: form sidebar sections ──────────────────────────────── */
+[data-theme="dark"] body[data-route^="Form"] .form-sidebar .sidebar-section {
+  background:   #141c2e;
+  border-color: var(--border-color);
+  box-shadow:   0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] body[data-route^="Form"] .form-sidebar .sidebar-section:hover {
+  border-color: var(--dark-border-color);
+  box-shadow:   0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] body[data-route^="Form"] .form-sidebar .data-pill {
+  background:   rgba(96, 165, 250, 0.12);
+  border-color: rgba(96, 165, 250, 0.25);
+  color:        #93c5fd;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ── 17. WORKSPACE SIDEBAR — Dark-Mode Override + Dynamic Animations ──
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Dark-mode: override Frappe's flat sidebar tokens ──────────────── */
+[data-theme="dark"] {
+  --sidebar-hover-color:  color-mix(in srgb, var(--primary-color) 14%, rgba(255,255,255,0.03));
+  --sidebar-active-color: color-mix(in srgb, var(--primary-color) 20%, rgba(15,23,42,0.95));
+  --sidebar-border-color: rgba(148, 163, 184, 0.10);
+}
+
+/* Dark sidebar container gradient */
+[data-theme="dark"] .body-sidebar {
+  background: linear-gradient(180deg, #0d1829 0%, #080e1c 100%);
+}
+
+/* Dark active item — primary-tinted with glow */
+[data-theme="dark"] .active-sidebar {
+  background: color-mix(in srgb, var(--primary-color) 18%, rgba(15,23,42,0.9)) !important;
+  box-shadow: inset 3px 0 0 var(--primary-color),
+              0 2px 12px color-mix(in srgb, var(--primary-color) 25%, transparent) !important;
+}
+
+/* ── Left-border accent bar on hover (light + dark) ───────────────── */
+.body-sidebar .standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--primary-color) 60%, transparent);
+}
+
+/* ── Active state: left bar + glowing dot ──────────────────────────── */
+.active-sidebar {
+  position: relative;
+}
+
+.active-sidebar > .item-anchor::after {
+  content:       '';
+  position:      absolute;
+  right:         10px;
+  top:           50%;
+  transform:     translateY(-50%);
+  width:         6px;
+  height:        6px;
+  border-radius: 50%;
+  background:    var(--primary-color);
+  box-shadow:    0 0 8px var(--primary-color),
+                 0 0 18px color-mix(in srgb, var(--primary-color) 45%, transparent);
+  animation:     rnd-dot-pulse 2s ease-in-out infinite;
+  flex-shrink:   0;
+}
+
+@keyframes rnd-dot-pulse {
+  0%, 100% { opacity: 1; transform: translateY(-50%) scale(1);   }
+  50%       { opacity: 0.6; transform: translateY(-50%) scale(0.75); }
+}
+
+/* ── Item hover: translate + shimmer sweep ─────────────────────────── */
+.body-sidebar .standard-sidebar-item {
+  position:   relative;
+  overflow:   hidden;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.2s ease !important;
+}
+
+.body-sidebar .standard-sidebar-item:not(.active-sidebar):has(a:not(.section-break)):hover {
+  transform: translateX(3px) !important;
+}
+
+/* Shimmer sweep on hover */
+.body-sidebar .standard-sidebar-item .item-anchor {
+  position: relative;
+  overflow: hidden;
+}
+
+.body-sidebar .standard-sidebar-item .item-anchor::before {
+  content:    '';
+  position:   absolute;
+  inset:      0;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--primary-color) 12%, transparent) 50%,
+    transparent 100%);
+  transform:  translateX(-100%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+  border-radius: 8px;
+}
+
+.body-sidebar .standard-sidebar-item:not(.active-sidebar) .item-anchor:hover::before {
+  transform: translateX(100%);
+}
+
+/* ── Icon hover scale + slight rotate ──────────────────────────────── */
+.body-sidebar .standard-sidebar-item .item-anchor:hover .sidebar-item-icon {
+  transform:  scale(1.18) rotate(-5deg);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.body-sidebar .standard-sidebar-item .sidebar-item-icon {
+  transition: transform 0.2s ease;
+}
+
+/* ── Active item label weight bump ─────────────────────────────────── */
+.active-sidebar .sidebar-item-label {
+  font-weight: 600;
+  color:       var(--primary-color) !important;
+}
+
+.active-sidebar .sidebar-item-icon {
+  color: var(--primary-color);
+}
+
+/* ── Staggered entrance for sidebar items ──────────────────────────── */
+.body-sidebar .standard-sidebar-item {
+  animation: rnd-sidebar-in 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes rnd-sidebar-in {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0);     }
+}
+
+.body-sidebar .sidebar-item-container:nth-child(1)  .standard-sidebar-item { animation-delay: 0.03s; }
+.body-sidebar .sidebar-item-container:nth-child(2)  .standard-sidebar-item { animation-delay: 0.06s; }
+.body-sidebar .sidebar-item-container:nth-child(3)  .standard-sidebar-item { animation-delay: 0.09s; }
+.body-sidebar .sidebar-item-container:nth-child(4)  .standard-sidebar-item { animation-delay: 0.12s; }
+.body-sidebar .sidebar-item-container:nth-child(5)  .standard-sidebar-item { animation-delay: 0.15s; }
+.body-sidebar .sidebar-item-container:nth-child(6)  .standard-sidebar-item { animation-delay: 0.18s; }
+.body-sidebar .sidebar-item-container:nth-child(7)  .standard-sidebar-item { animation-delay: 0.21s; }
+.body-sidebar .sidebar-item-container:nth-child(8)  .standard-sidebar-item { animation-delay: 0.24s; }
+.body-sidebar .sidebar-item-container:nth-child(9)  .standard-sidebar-item { animation-delay: 0.27s; }
+.body-sidebar .sidebar-item-container:nth-child(10) .standard-sidebar-item { animation-delay: 0.30s; }
+.body-sidebar .sidebar-item-container:nth-child(11) .standard-sidebar-item { animation-delay: 0.33s; }
+.body-sidebar .sidebar-item-container:nth-child(12) .standard-sidebar-item { animation-delay: 0.36s; }
+
+/* ── Collapse button smooth morph ──────────────────────────────────── */
+.body-sidebar .collapse-sidebar-link {
+  border-radius: 8px;
+  padding:       6px 8px !important;
+  transition:    background 0.2s ease, transform 0.2s ease, opacity 0.2s ease,
+                 color 0.2s ease !important;
+}
+
+.body-sidebar .collapse-sidebar-link:hover {
+  background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+  color:      var(--primary-color);
+  transform:  scale(1.03);
+}
+
+/* Section-break divider in sidebar */
+.body-sidebar .item-anchor.section-break {
+  margin-top:  10px;
+  padding-top: 6px;
+  font-size:   10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.45;
+  border-top: 1px solid var(--sidebar-border-color);
+}
+
+/* User profile at bottom — subtle hover */
+.body-sidebar .sidebar-user-button {
+  transition: background 0.2s ease, transform 0.15s ease !important;
+}
+
+.body-sidebar .sidebar-user-button:hover {
+  background: var(--sidebar-hover-color);
+  transform:  scale(1.01);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ── 18. MODERN CHECKBOX — Transcendent Tick ─────────────────────────
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Base — reset Frappe appearance, use custom */
+body[data-route] input[type="checkbox"] {
+  -webkit-appearance: none;
+  -moz-appearance:    none;
+  appearance:         none;
+  position:           relative;
+  display:            inline-flex;
+  align-items:        center;
+  justify-content:    center;
+  width:              16px !important;
+  height:             16px !important;
+  flex-shrink:        0;
+  border:             2px solid rgba(16, 24, 40, 0.28);
+  border-radius:      5px;
+  background:         var(--control-bg);
+  cursor:             pointer;
+  vertical-align:     middle;
+  transition:
+    border-color  0.2s ease,
+    background    0.2s ease,
+    box-shadow    0.2s ease,
+    transform     0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* overflow visible so the ::after tick can transcend the box */
+  overflow: visible;
+}
+
+/* Idle hover — ring preview */
+body[data-route] input[type="checkbox"]:hover {
+  border-color: var(--primary-color);
+  box-shadow:   0 0 0 3px color-mix(in srgb, var(--primary-color) 18%, transparent);
+  transform:    scale(1.1);
+}
+
+/* Checked state */
+body[data-route] input[type="checkbox"]:checked {
+  background:      var(--primary-color);
+  border-color:    var(--primary-color);
+  background-image: none !important;   /* remove Frappe's SVG bg */
+  box-shadow:
+    0 0 0 3px  color-mix(in srgb, var(--primary-color) 22%, transparent),
+    0 2px 10px color-mix(in srgb, var(--primary-color) 38%, transparent);
+  animation: rnd-cb-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes rnd-cb-pop {
+  0%   { transform: scale(0.78); }
+  55%  { transform: scale(1.18); }
+  100% { transform: scale(1.0);  }
+}
+
+/* ── The transcendent tick via ::after ─────────────────────────────── */
+/* Draws an L-shape (border-left + border-bottom) rotated -45°.
+   scale(1.3) makes it visibly larger than the 16 px box — the tick
+   "transcends" its boundary with a crisp drop-shadow glow. */
+body[data-route] input[type="checkbox"]::after {
+  content:          '';
+  position:         absolute;
+  left:             50%;
+  top:              50%;
+  /* tick arm dimensions — slightly over-sized */
+  width:            9px;
+  height:           6px;
+  border-left:      2.5px solid transparent;
+  border-bottom:    2.5px solid transparent;
+  border-radius:    0 0 0 1px;
+  transform:        translate(-50%, -58%) rotate(-45deg) scale(0);
+  opacity:          0;
+  transform-origin: center;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity   0.12s ease;
+  pointer-events:   none;
+}
+
+body[data-route] input[type="checkbox"]:checked::after {
+  border-left-color:   #ffffff;
+  border-bottom-color: #ffffff;
+  opacity:             1;
+  /* scale(1.3) pushes the tick beyond the 16 px box edges */
+  transform:           translate(-50%, -62%) rotate(-45deg) scale(1.3);
+  filter:              drop-shadow(0 0 3px rgba(255, 255, 255, 0.55));
+}
+
+/* Dark-mode checkbox border */
+[data-theme="dark"] body[data-route] input[type="checkbox"] {
+  border-color:  rgba(148, 163, 184, 0.35);
+  background:    var(--control-bg);
+}
+
+[data-theme="dark"] body[data-route] input[type="checkbox"]:hover {
+  border-color: var(--primary-color);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ── 19. GLOBAL MICRO-ANIMATIONS — Modern & Lively ───────────────────
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Form section cards — staggered fade-up entrance */
+body[data-route^="Form"] .form-section.card-section {
+  animation: rnd-fade-up 0.38s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes rnd-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+body[data-route^="Form"] .form-section:nth-child(1)  { animation-delay: 0.04s; }
+body[data-route^="Form"] .form-section:nth-child(2)  { animation-delay: 0.09s; }
+body[data-route^="Form"] .form-section:nth-child(3)  { animation-delay: 0.14s; }
+body[data-route^="Form"] .form-section:nth-child(4)  { animation-delay: 0.19s; }
+body[data-route^="Form"] .form-section:nth-child(5)  { animation-delay: 0.24s; }
+body[data-route^="Form"] .form-section:nth-child(6)  { animation-delay: 0.29s; }
+
+/* Dashboard section */
+body[data-route^="Form"] .form-dashboard-section {
+  animation: rnd-fade-up 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0.08s both;
+}
+
+/* Sidebar section card entrances */
+body[data-route^="Form"] .form-sidebar .sidebar-section {
+  animation: rnd-fade-up 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+body[data-route^="Form"] .form-sidebar .sidebar-section:nth-child(1) { animation-delay: 0.06s; }
+body[data-route^="Form"] .form-sidebar .sidebar-section:nth-child(2) { animation-delay: 0.11s; }
+body[data-route^="Form"] .form-sidebar .sidebar-section:nth-child(3) { animation-delay: 0.16s; }
+body[data-route^="Form"] .form-sidebar .sidebar-section:nth-child(4) { animation-delay: 0.21s; }
+body[data-route^="Form"] .form-sidebar .sidebar-section:nth-child(5) { animation-delay: 0.26s; }
+
+/* Tab pane switch */
+body[data-route^="Form"] .tab-pane.show {
+  animation: rnd-fade-in 0.22s ease both;
+}
+
+@keyframes rnd-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* List rows — hover translate */
+body[data-route] .list-row,
+body[data-route] .list-row-container {
+  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+body[data-route] .list-row:hover,
+body[data-route] .list-row-container:hover {
+  transform: translateX(2px);
+}
+
+/* Grid row open slide-down */
+body[data-route] .form-grid .grid-row-open {
+  animation: rnd-fade-up 0.22s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* Modal slide-in */
+body[data-route] .modal-dialog {
+  animation: rnd-modal-in 0.28s cubic-bezier(0.34, 1.15, 0.64, 1) both;
+}
+
+@keyframes rnd-modal-in {
+  from { opacity: 0; transform: translateY(-18px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)     scale(1);    }
+}
+
+/* Dropdown menu appear */
+body[data-route] .dropdown-menu.show {
+  animation: rnd-dropdown-in 0.18s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes rnd-dropdown-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+/* Button elastic press */
+body[data-route] .btn:not(:disabled):active {
+  transform:  scale(0.96) !important;
+  transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Awesomplete list items — smooth fade in each option */
+body[data-route] .frappe-control .awesomplete > ul > li,
+body[data-route] .frappe-control .awesomplete > [role="listbox"] > [role="option"] {
+  animation:  rnd-fade-in 0.12s ease both;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+/* Tooltip */
+body[data-route] .tooltip {
+  animation: rnd-fade-in 0.15s ease both;
+}
