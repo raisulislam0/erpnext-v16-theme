@@ -102,9 +102,12 @@ body[data-route^="Form"] .form-section.card-section {
   transition:    z-index 0s, box-shadow 0.2s ease;
 }
 
-/* Elevate the focused card so its dropdown clears every card below it */
+/* Elevate the focused card so its dropdown clears EVERY sibling card,
+   sidebar section, comments/timeline widget, and any fixed header.
+   9000 places the card layer above all normal UI z-index values while
+   keeping it below modals (Bootstrap modals sit at ~1050).            */
 body[data-route^="Form"] .form-section.card-section:focus-within {
-  z-index: 50;
+  z-index: 9000;
 }
 
 /* Remove the default bottom divider — cards handle separation */
@@ -150,7 +153,7 @@ body[data-route^="Form"] .form-dashboard-section {
 }
 
 body[data-route^="Form"] .form-dashboard-section:focus-within {
-  z-index: 50;
+  z-index: 9000;
 }
 
 /* ── 6. Control Labels ─────────────────────────────────────────────── */
@@ -286,6 +289,55 @@ body[data-route^="Form"] .frappe-control:not([data-fieldtype="Check"]):not([data
   background: color-mix(in srgb, var(--primary-color) 5%, var(--control-bg));
 }
 
+/* ── 7b. Link-Type Field — Always-visible indicator + Pop-out ──────── */
+
+/* Frappe hides .link-btn by default (display:none in controls.scss).
+   We keep it visible at low opacity as a permanent "this is a Link"
+   affordance.  On hover the field also pops up slightly.              */
+
+/* Always show the link-open button — subtle, not intrusive */
+body[data-route^="Form"] .frappe-control[data-fieldtype="Link"] .link-btn,
+body[data-route^="Form"] .frappe-control[data-fieldtype="Dynamic Link"] .link-btn {
+  display:      flex !important;   /* override Frappe's display:none */
+  opacity:      0.38;
+  background:   transparent !important;  /* remove the dark control-bg square */
+  transition:   opacity 0.18s ease, color 0.15s ease, background 0.15s ease;
+}
+
+/* Hover: full opacity + primary tint + light bg pill */
+body[data-route^="Form"] .frappe-control[data-fieldtype="Link"]:hover .link-btn,
+body[data-route^="Form"] .frappe-control[data-fieldtype="Dynamic Link"]:hover .link-btn {
+  opacity:    1;
+  background: color-mix(in srgb, var(--primary-color) 10%, transparent) !important;
+  color:      var(--primary-color);
+}
+
+body[data-route^="Form"] .frappe-control[data-fieldtype="Link"]:hover .link-btn a,
+body[data-route^="Form"] .frappe-control[data-fieldtype="Dynamic Link"]:hover .link-btn a,
+body[data-route^="Form"] .frappe-control[data-fieldtype="Link"]:hover .link-btn svg,
+body[data-route^="Form"] .frappe-control[data-fieldtype="Dynamic Link"]:hover .link-btn svg {
+  color:  var(--primary-color);
+  stroke: var(--primary-color);
+}
+
+/* ── Field pop-out on hover (Link fields only) ─── */
+/* The control-input-wrapper lifts slightly — creates a "clickable"
+   feeling without disturbing layout or the bottom grow-line.         */
+body[data-route^="Form"] .frappe-control[data-fieldtype="Link"] .control-input-wrapper,
+body[data-route^="Form"] .frappe-control[data-fieldtype="Dynamic Link"] .control-input-wrapper {
+  transition:
+    transform  0.2s  cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s  ease;
+}
+
+body[data-route^="Form"] .frappe-control[data-fieldtype="Link"]:not(:has(input:disabled)):not(:has(input[readonly])):hover .control-input-wrapper,
+body[data-route^="Form"] .frappe-control[data-fieldtype="Dynamic Link"]:not(:has(input:disabled)):not(:has(input[readonly])):hover .control-input-wrapper {
+  transform:  translateY(-2px);
+  box-shadow:
+    0 4px 14px color-mix(in srgb, var(--primary-color) 16%, transparent),
+    0 1px 4px  rgba(16, 24, 40, 0.08);
+}
+
 /* ── 8. Form Tabs ──────────────────────────────────────────────────── */
 body[data-route^="Form"] .form-tabs-list {
   background:    var(--fg-color);
@@ -359,10 +411,11 @@ body[data-route] .modal-content {
 }
 
 /* ── 11b. Link-field awesomplete dropdown — z-index fix ────────────── */
-/* Must sit above every card, grid row, and sticky header. */
+/* 9999 ensures the dropdown sits above the parent card's stacking
+   context (z-index 9000 on :focus-within) and above all other UI.    */
 body[data-route] .frappe-control .awesomplete > ul,
 body[data-route] .frappe-control .awesomplete > [role="listbox"] {
-  z-index:       1100 !important;
+  z-index:       9999 !important;
   border-radius: var(--rnd-section-radius);
   box-shadow:    var(--shadow-md);
   border:        1px solid var(--border-color);
@@ -1310,4 +1363,234 @@ body[data-route] .body-sidebar .standard-sidebar-item:not(.active-sidebar) .item
   border-color: color-mix(in srgb, var(--primary-color) 28%, transparent);
   box-shadow:   inset 3px 0 0 var(--primary-color),
                 0 4px 14px color-mix(in srgb, var(--primary-color) 20%, transparent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ── 21. SEARCH MODAL — Blur Backdrop + Glassmorphism + Hover Effects ─
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Backdrop: animated blur replaces Bootstrap's flat opacity fade ── */
+/* Freeze Bootstrap's opacity-based transition; drive bg + blur instead */
+.modal-backdrop {
+  background:              rgba(11, 15, 25, 0);
+  backdrop-filter:         blur(0px)  saturate(1);
+  -webkit-backdrop-filter: blur(0px)  saturate(1);
+  opacity:                 1 !important;
+  transition:
+    background              0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    backdrop-filter         0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    -webkit-backdrop-filter 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-backdrop.show {
+  background:              rgba(11, 15, 25, 0.52);
+  backdrop-filter:         blur(10px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+}
+
+/* ── Search dialog panel — scoped via :has(.navbar-modal-wrapper) ─── */
+.modal:has(.navbar-modal-wrapper) .modal-dialog {
+  max-width:     580px;
+}
+
+.modal:has(.navbar-modal-wrapper) .modal-content {
+  background:    var(--fg-color);
+  border-radius: 16px;
+  border:        1px solid var(--border-color);
+  box-shadow:
+    0 32px 72px rgba(0, 0, 0, 0.28),
+    0  8px 28px rgba(0, 0, 0, 0.16),
+    0  0   0  1px rgba(255, 255, 255, 0.05);
+  overflow:      hidden;
+  animation:     rnd-search-in 0.3s cubic-bezier(0.34, 1.15, 0.64, 1) both;
+}
+
+@keyframes rnd-search-in {
+  from { opacity: 0; transform: translateY(-14px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0)      scale(1);   }
+}
+
+/* ── Input area ───────────────────────────────────────────────────── */
+.modal:has(.navbar-modal-wrapper) .modal-body { padding: 0; }
+
+.navbar-modal-wrapper {
+  padding:     6px 14px 0 14px !important;
+  display:     flex;
+  align-items: center;
+  gap:         10px;
+  background:  var(--fg-color);
+  position:    relative;
+}
+
+.navbar-modal-wrapper #navbar-search {
+  border:      none !important;
+  background:  transparent !important;
+  padding:     14px 6px !important;
+  font-size:   15px;
+  font-weight: 400;
+  color:       var(--text-color);
+  caret-color: var(--primary-color);
+  outline:     none !important;
+  box-shadow:  none !important;
+  width:       100%;
+  transition:  color 0.15s ease;
+}
+
+.navbar-modal-wrapper #navbar-search::placeholder {
+  color:     var(--text-muted);
+  font-size: 14px;
+}
+
+/* Divider below input — gradient fade */
+.navbar-modal-wrapper .modal-divider {
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--border-color) 20%,
+    var(--border-color) 80%,
+    transparent 100%
+  ) !important;
+}
+
+/* ── Awesomplete result list ─────────────────────────────────────── */
+.navbar-modal-wrapper .awesomplete ul {
+  margin-top: 6px !important;
+  padding:    6px !important;
+  background: transparent !important;
+  border:     none !important;
+  box-shadow: none !important;
+}
+
+/* Each result row */
+.navbar-modal-wrapper .awesomplete ul li {
+  border-radius:  8px;
+  margin-bottom:  2px;
+  overflow:       hidden;
+  position:       relative;
+  transition:
+    background  0.16s ease,
+    transform   0.2s  cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow  0.16s ease;
+  animation:  rnd-fade-in 0.14s ease both;
+}
+
+/* Staggered reveal for result rows */
+.navbar-modal-wrapper .awesomplete ul li:nth-child(1)  { animation-delay: 0.02s; }
+.navbar-modal-wrapper .awesomplete ul li:nth-child(2)  { animation-delay: 0.05s; }
+.navbar-modal-wrapper .awesomplete ul li:nth-child(3)  { animation-delay: 0.08s; }
+.navbar-modal-wrapper .awesomplete ul li:nth-child(4)  { animation-delay: 0.11s; }
+.navbar-modal-wrapper .awesomplete ul li:nth-child(5)  { animation-delay: 0.14s; }
+.navbar-modal-wrapper .awesomplete ul li:nth-child(6)  { animation-delay: 0.17s; }
+.navbar-modal-wrapper .awesomplete ul li:nth-child(7)  { animation-delay: 0.20s; }
+.navbar-modal-wrapper .awesomplete ul li:nth-child(8)  { animation-delay: 0.23s; }
+.navbar-modal-wrapper .awesomplete ul li:nth-child(9)  { animation-delay: 0.26s; }
+.navbar-modal-wrapper .awesomplete ul li:nth-child(10) { animation-delay: 0.29s; }
+
+/* ── Hover: translate-right + primary accent rail + glow ─── */
+.navbar-modal-wrapper .awesomplete ul li:hover {
+  background:  color-mix(in srgb, var(--primary-color) 9%, var(--fg-color));
+  transform:   translateX(5px);
+  box-shadow:
+    inset 3px 0 0 var(--primary-color),
+    0 2px 10px color-mix(in srgb, var(--primary-color) 14%, transparent);
+}
+
+/* Keyboard-selected item */
+.navbar-modal-wrapper .awesomplete ul li[aria-selected="true"] {
+  background:  color-mix(in srgb, var(--primary-color) 13%, var(--fg-color));
+  transform:   translateX(5px);
+  box-shadow:
+    inset 3px 0 0 var(--primary-color),
+    0 3px 12px color-mix(in srgb, var(--primary-color) 20%, transparent);
+  outline:     none;
+}
+
+/* ── Default: NO color on items — plain text until interacted with ── */
+/* Anchors inside result rows inherit the doc link-color otherwise.    */
+.navbar-modal-wrapper .awesomplete ul li a {
+  color:       var(--text-color) !important;
+  font-weight: normal;
+}
+
+/* Bold/marked segments are just weight — no primary tint by default */
+.navbar-modal-wrapper .awesomplete ul li a b,
+.navbar-modal-wrapper .awesomplete ul li a strong,
+.navbar-modal-wrapper .awesomplete ul li a mark {
+  color:       var(--text-color);
+  background:  transparent;
+  font-weight: 700;
+}
+
+/* ── Hover / keyboard-selected: NOW apply primary colour ─── */
+.navbar-modal-wrapper .awesomplete ul li:hover a,
+.navbar-modal-wrapper .awesomplete ul li[aria-selected="true"] a {
+  color: var(--primary-color) !important;
+}
+
+.navbar-modal-wrapper .awesomplete ul li:hover a b,
+.navbar-modal-wrapper .awesomplete ul li:hover a strong,
+.navbar-modal-wrapper .awesomplete ul li:hover a mark,
+.navbar-modal-wrapper .awesomplete ul li[aria-selected="true"] a b,
+.navbar-modal-wrapper .awesomplete ul li[aria-selected="true"] a strong,
+.navbar-modal-wrapper .awesomplete ul li[aria-selected="true"] a mark {
+  color:        var(--primary-color);
+  background:   color-mix(in srgb, var(--primary-color) 14%, transparent);
+  border-radius: 3px;
+  padding:      0 2px;
+}
+
+/* ── Footer keyboard hints ─────────────────────────────────────── */
+.cool-awesomebar-modal-footer {
+  background:    var(--fg-color) !important;
+  border-top:    1px solid var(--border-color) !important;
+  border-radius: 0 0 16px 16px;
+  padding:       8px 16px !important;
+  display:       flex !important;
+  align-items:   center;
+  gap:           16px;
+  flex-wrap:     wrap;
+  font-size:     11px;
+  color:         var(--text-muted);
+}
+
+.cool-awesomebar-modal-footer kbd {
+  background:    var(--control-bg);
+  border:        1px solid var(--border-color);
+  border-bottom: 2px solid var(--border-color);
+  border-radius: 5px;
+  padding:       2px 6px;
+  font-size:     10.5px;
+  font-weight:   600;
+  color:         var(--text-color);
+}
+
+/* ── Dark-mode overrides ─────────────────────────────────────────── */
+[data-theme="dark"] .modal-backdrop.show {
+  background:              rgba(5, 8, 14, 0.65);
+  backdrop-filter:         blur(14px) saturate(1.6);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+}
+
+[data-theme="dark"] .modal:has(.navbar-modal-wrapper) .modal-content {
+  background:   #111827;
+  border-color: rgba(148, 163, 184, 0.13);
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.65),
+    0  8px 32px rgba(0, 0, 0, 0.40),
+    0  0   0  1px rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="dark"] .navbar-modal-wrapper {
+  background: #111827;
+}
+
+[data-theme="dark"] .navbar-modal-wrapper .awesomplete ul li:hover {
+  background: color-mix(in srgb, var(--primary-color) 15%, rgba(17, 24, 39, 0.95));
+}
+
+[data-theme="dark"] .navbar-modal-wrapper .awesomplete ul li[aria-selected="true"] {
+  background: color-mix(in srgb, var(--primary-color) 20%, rgba(17, 24, 39, 0.95));
+}
+
+[data-theme="dark"] .cool-awesomebar-modal-footer {
+  background: #111827 !important;
 }
