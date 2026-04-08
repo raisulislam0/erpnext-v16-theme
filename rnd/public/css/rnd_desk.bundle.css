@@ -60,10 +60,23 @@ body[data-route] {
   background: var(--bg-color);
 }
 
-/* Transparent wrappers — the bg-color on body is enough */
-body[data-route] .layout-main,
-body[data-route] .layout-side-section,
-body[data-route] .layout-main-section {
+/* ── Canvas background — #0b0f19 outside every section card ────────── */
+/* Force the canvas color on all form-route wrappers so that Frappe's
+   own background-color: var(--fg-color) on .layout-main-section never
+   bleeds through.  We only override the wrapper; the card sections
+   themselves still use --fg-color (white / dark-slate).               */
+body[data-route^="Form"],
+body[data-route^="Form"] .layout-main,
+body[data-route^="Form"] .layout-main-section,
+body[data-route^="Form"] .layout-main-section-wrapper,
+body[data-route^="Form"] .page-content,
+body[data-route^="Form"] .form-page {
+  background: #0b0f19 !important;
+}
+
+/* Non-form routes stay transparent (body bg-color shows through) */
+body[data-route]:not([data-route^="Form"]) .layout-main,
+body[data-route]:not([data-route^="Form"]) .layout-main-section {
   background: transparent;
 }
 
@@ -71,7 +84,11 @@ body[data-route] .layout-main-section {
 /* Give every form section a true card look.
    NOTE: overflow is intentionally VISIBLE so that Link-field awesomplete
    dropdowns are never clipped by the card boundary.  We achieve rounded
-   corners visually by applying border-radius to the inner header/body. */
+   corners visually by applying border-radius to the inner header/body.
+   z-index: 1  →  default card stacking (above the #0b0f19 canvas)
+   z-index: 50 on :focus-within  →  active card floats above ALL sibling
+   cards so its dropdown is never covered by a card that comes later in
+   the DOM.                                                             */
 body[data-route^="Form"] .form-section.card-section {
   background:    var(--fg-color);
   border-radius: var(--rnd-section-radius);
@@ -79,8 +96,15 @@ body[data-route^="Form"] .form-section.card-section {
   box-shadow:    var(--shadow-sm);
   margin:        0 var(--padding-md) var(--rnd-section-gap);
   padding:       0 !important;
-  overflow:      visible;          /* ← was hidden — fixed dropdown clipping */
-  position:      relative;        /* establish stacking context without clipping */
+  overflow:      visible;
+  position:      relative;
+  z-index:       1;               /* establishes stacking context per card */
+  transition:    z-index 0s, box-shadow 0.2s ease;
+}
+
+/* Elevate the focused card so its dropdown clears every card below it */
+body[data-route^="Form"] .form-section.card-section:focus-within {
+  z-index: 50;
 }
 
 /* Remove the default bottom divider — cards handle separation */
@@ -120,7 +144,13 @@ body[data-route^="Form"] .form-dashboard-section {
   border:        1px solid var(--border-color);
   box-shadow:    var(--shadow-sm);
   margin:        0 var(--padding-md) var(--rnd-section-gap);
-  overflow:      hidden;
+  overflow:      visible;          /* same as card-section — allow dropdown overflow */
+  position:      relative;
+  z-index:       1;
+}
+
+body[data-route^="Form"] .form-dashboard-section:focus-within {
+  z-index: 50;
 }
 
 /* ── 6. Control Labels ─────────────────────────────────────────────── */
