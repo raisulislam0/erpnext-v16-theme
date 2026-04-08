@@ -65,13 +65,18 @@ body[data-route] {
    own background-color: var(--fg-color) on .layout-main-section never
    bleeds through.  We only override the wrapper; the card sections
    themselves still use --fg-color (white / dark-slate).               */
-body[data-route^="Form"],
-body[data-route^="Form"] .layout-main,
-body[data-route^="Form"] .layout-main-section,
-body[data-route^="Form"] .layout-main-section-wrapper,
-body[data-route^="Form"] .page-content,
-body[data-route^="Form"] .form-page {
+[data-theme="dark"] body[data-route^="Form"]:not(.modal-open) .layout-main,
+[data-theme="dark"] body[data-route^="Form"]:not(.modal-open) .layout-main-section,
+[data-theme="dark"] body[data-route^="Form"]:not(.modal-open) .layout-main-section-wrapper,
+[data-theme="dark"] body[data-route^="Form"]:not(.modal-open) .page-content,
+[data-theme="dark"] body[data-route^="Form"]:not(.modal-open) .form-page {
   background: #0b0f19 !important;
+}
+
+/* Explicitly restore modal backgrounds */
+[data-theme="dark"] .modal .modal-content,
+[data-theme="dark"] .modal .modal-body {
+  background: var(--modal-bg) !important;
 }
 
 /* Non-form routes stay transparent (body bg-color shows through) */
@@ -332,7 +337,6 @@ body[data-route^="Form"] .frappe-control[data-fieldtype="Dynamic Link"] .control
 
 body[data-route^="Form"] .frappe-control[data-fieldtype="Link"]:not(:has(input:disabled)):not(:has(input[readonly])):hover .control-input-wrapper,
 body[data-route^="Form"] .frappe-control[data-fieldtype="Dynamic Link"]:not(:has(input:disabled)):not(:has(input[readonly])):hover .control-input-wrapper {
-  transform:  translateY(-2px);
   box-shadow:
     0 4px 14px color-mix(in srgb, var(--primary-color) 16%, transparent),
     0 1px 4px  rgba(16, 24, 40, 0.08);
